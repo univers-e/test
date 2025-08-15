@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Boutique test PayPal</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827ee;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --accent:#22c55e;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(120deg,#0b1022,#1f2937);color:var(--text);font:16px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    header{position:sticky;top:0;background:#0b1022cc;border-bottom:1px solid #1f2937;backdrop-filter:blur(8px);}
+    .wrap{max-width:1080px;margin:0 auto;padding:18px}
+    h1{margin:0;font-size:1.4rem;letter-spacing:.3px}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:22px;margin-top:18px}
+    .card{background:var(--panel);border:1px solid #1f2937;border-radius:16px;box-shadow:0 10px 30px #0006}
+    .card .hd{padding:16px 18px;border-bottom:1px solid #1f2937;font-weight:700}
+    .card .bd{padding:18px}
+    .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+    .item{border:1px solid #223047;border-radius:14px;overflow:hidden;background:#0d1726}
+    .item img{width:100%;height:130px;object-fit:cover;background:#0b1220}
+    .item .meta{padding:12px}
+    .price{font-weight:700}
+    .muted{color:var(--muted);font-size:.9rem}
+    button{cursor:pointer;border:0;border-radius:999px;padding:10px 14px;font-weight:700}
+    .btn{background:#233557;color:#fff}
+    .btn:hover{filter:brightness(1.08)}
+    .btn-danger{background:var(--danger)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .cart-line{display:grid;grid-template-columns:1fr 88px 36px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #223047}
+    .totals{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid #223047;font-size:1.1rem}
+    .cfg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    input, select{width:100%;background:#0b1220;color:#e2e8f0;border:1px solid #223047;border-radius:10px;padding:10px}
+    .note{font-size:.88rem;color:var(--muted)}
+    footer{color:#94a3b8;text-align:center;padding:24px 0}
+    .ok{color:#22c55e}
+    .err{color:#ef4444}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <h1>🛒 Boutique test PayPal</h1>
+      <div class="row" style="gap:12px">
+        <span class="note">Collez votre <strong>Client ID</strong> PayPal et choisissez la monnaie, puis payez le panier via les boutons intelligents.</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <section class="card">
+      <div class="hd">Catalogue démo</div>
+      <div class="bd">
+        <div class="catalog" id="catalog"></div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="hd">Votre panier</div>
+      <div class="bd">
+        <div id="cart"></div>
+        <div class="totals">
+          <span>Total</span>
+          <strong id="grandTotal">0.00</strong>
+        </div>
+        <div style="margin:16px 0">
+          <div id="paypal-status" class="note">PayPal SDK non chargé</div>
+          <div id="paypal-button-container" style="margin-top:10px"></div>
+        </div>
+        <details class="card" style="background:#0b1220;border:1px dashed #223047">
+          <summary class="bd" style="cursor:pointer">⚙️ Configuration PayPal (sandbox ou live)</summary>
+          <div class="bd">
+            <div class="cfg">
+              <div>
+                <label class="note">Client ID PayPal</label>
+                <input id="clientId" placeholder="sb pour sandbox, ou collez votre client-id live" />
+              </div>
+              <div>
+                <label class="note">Devise</label>
+                <select id="currency">
+                  <option value="USD">USD</option>
+                  <option value="EUR" selected>EUR</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn" id="loadSdk">(Re)charger le SDK PayPal</button>
+              <span class="note">Astuce: utilisez <code>sb</code> pour tester en sandbox.</span>
+            </div>
+          </div>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="wrap">
+    <div>Cette page est 100% locale (HTML/CSS/JS). Aucun serveur requis.</div>
+  </footer>
+
+  <script>
+    const PRODUCTS = [
+      { id:"p1", name:"Smartphone Pro", price: 0.90, img:"https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?q=80&w=800&auto=format&fit=crop" },
+      { id:"p2", name:"Laptop Gamer", price: .50, img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=800&auto=format&fit=crop" },
+      { id:"p3", name:"Casque Bluetooth", price: .20, img:"https://images.unsplash.com/photo-1511376777868-611b54f68947?q=80&w=800&auto=format&fit=crop" },
+      { id:"p4", name:"Montre Connectée", price: 1.90, img:"https://images.unsplash.com/photo-1518444024944-1db4bf5ed66d?q=80&w=800&auto=format&fit=crop" }
+    ];
+
+    const state = { cart: {}, currency: 'EUR', clientId: 'sb', sdkLoaded: false, buttons: null };
+    const fmt = (n) => n.toFixed(2);
+    const cartItems = () => Object.entries(state.cart).map(([id,qty]) => ({...PRODUCTS.find(p=>p.id===id), qty}));
+    const cartTotal = () => cartItems().reduce((s, it) => s + it.price * it.qty, 0);
+
+    function renderCatalog(){
+      const el = document.getElementById('catalog');
+      el.innerHTML = PRODUCTS.map(p => `
+        <article class="item">
+          <img alt="${p.name}" src="${p.img}"/>
+          <div class="meta">
+            <div class="row"><strong>${p.name}</strong><span class="price">${fmt(p.price)} ${state.currency}</span></div>
+            <div class="muted">Produit high-tech – prix fixes côté client</div>
+            <div style="margin-top:8px" class="row">
+              <button class="btn" onclick="addToCart('${p.id}')">Ajouter</button>
+              <button class="btn" onclick="addToCart('${p.id}', 2)">+2</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderCart(){
+      const el = document.getElementById('cart');
+      const items = cartItems();
+      if(items.length===0){ el.innerHTML = '<div class="note">Votre panier est vide.</div>'; }
+      else {
+        el.innerHTML = items.map(it => `
+          <div class="cart-line">
+            <div>
+              <strong>${it.name}</strong>
+              <div class="note">${fmt(it.price)} ${state.currency} × ${it.qty}</div>
+            </div>
+            <div style="text-align:right">${fmt(it.price*it.qty)} ${state.currency}</div>
+            <div style="text-align:right"><button class="btn-danger" onclick="removeOne('${it.id}')">−</button></div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('grandTotal').textContent = `${fmt(cartTotal())} ${state.currency}`;
+      if(state.sdkLoaded){ renderPayPalButtons(); }
+    }
+
+    function addToCart(id, qty=1){ state.cart[id] = (state.cart[id]||0) + qty; renderCart(); }
+    function removeOne(id){ if(!state.cart[id]) return; state.cart[id] -= 1; if(state.cart[id] <= 0) delete state.cart[id]; renderCart(); }
+
+    function setStatus(msg, ok){ const s = document.getElementById('paypal-status'); s.textContent = msg; s.className = ok ? 'note ok' : 'note err'; }
+
+    function loadPayPalSdk(clientId, currency){
+      state.clientId = clientId || 'sb';
+      state.currency = currency || 'EUR';
+      state.sdkLoaded = false;
+      if(state.buttons){ try{ state.buttons.close(); }catch(e){} state.buttons=null; }
+      document.getElementById('paypal-button-container').innerHTML = '';
+      const old = document.getElementById('paypal-sdk');
+      if(old) old.remove();
+      setStatus('Chargement du SDK PayPal…', true);
+      const src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(state.clientId)}&currency=${encodeURIComponent(state.currency)}&components=buttons`;
+      const s = document.createElement('script');
+      s.id = 'paypal-sdk';
+      s.src = src;
+      s.async = true;
+      s.onload = () => { state.sdkLoaded = true; setStatus('SDK PayPal chargé ✔︎', true); renderPayPalButtons(); renderCatalog(); renderCart(); };
+      s.onerror = () => { setStatus('Échec de chargement du SDK PayPal.', false); };
+      document.head.appendChild(s);
+    }
+
+    function renderPayPalButtons(){
+      if(!window.paypal){ setStatus('paypal est indisponible (SDK).', false); return; }
+      const container = document.getElementById('paypal-button-container');
+      container.innerHTML = '';
+      state.buttons = window.paypal.Buttons({
+        style: { layout: 'vertical' },
+        createOrder: function(data, actions){
+          const value = fmt(cartTotal());
+          if(parseFloat(value) <= 0){ alert('Ajoutez des articles au panier.'); return; }
+          return actions.order.create({
+            purchase_units: [{
+              amount: { currency_code: state.currency, value, breakdown: { item_total: { value, currency_code: state.currency } } },
+              items: cartItems().map(it => ({ name: it.name, unit_amount: { value: fmt(it.price), currency_code: state.currency }, quantity: String(it.qty) }))
+            }]
+          });
+        },
+        onApprove: function(data, actions){
+          return actions.order.capture().then(function(details){
+            setStatus('Paiement réussi par ' + (details.payer?.name?.given_name||'client') + ' ✔︎', true);
+            alert('Paiement réussi!\nID: ' + details.id + '\nStatut: ' + details.status);
+            state.cart = {};
+            renderCart();
+          });
+        },
+        onError: function(err){ console.error(err); setStatus('Erreur PayPal: ' + (err && err.message ? err.message : 'voir console'), false); alert('Erreur PayPal. Regardez la console pour les détails.'); }
+      });
+      try{ state.buttons.render('#paypal-button-container'); }catch(e){ console.error(e); setStatus('Impossible de rendre les boutons PayPal.', false); }
+    }
+
+    document.getElementById('loadSdk').addEventListener('click', () => {
+      const clientId = document.getElementById('clientId').value.trim() || 'sb';
+      const currency = document.getElementById('currency').value;
+      loadPayPalSdk(clientId, currency);
+    });
+
+    renderCatalog();
+    renderCart();
+    loadPayPalSdk('sb','EUR');
+  </script>
+</body>
+</html>

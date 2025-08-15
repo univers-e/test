@@ -3,161 +3,255 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Boutique test PayPal</title>
+  <title>Ma Boutique — Paiement PayPal</title>
+  <meta name="description" content="Démo e‑commerce 100% front-end avec PayPal Buttons (Sandbox ou Live)."/>
   <style>
     :root{
-      --bg:#0f172a;
-      --panel:#111827ee;
+      --bg:#0b1022;
+      --panel:#0f172a;
       --muted:#94a3b8;
       --text:#e5e7eb;
       --accent:#22c55e;
       --danger:#ef4444;
+      --border:#1f2937;
+      --chip:#111827;
     }
     *{box-sizing:border-box}
-    body{margin:0;background:linear-gradient(120deg,#0b1022,#1f2937);color:var(--text);font:16px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
-    header{position:sticky;top:0;background:#0b1022cc;border-bottom:1px solid #1f2937;backdrop-filter:blur(8px);}
-    .wrap{max-width:1080px;margin:0 auto;padding:18px}
-    h1{margin:0;font-size:1.4rem;letter-spacing:.3px}
+    body{margin:0;background:linear-gradient(120deg,#0b1022,#1f2937);color:var(--text);font:15px/1.55 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    header{position:sticky;top:0;background:#0b1022cc;border-bottom:1px solid var(--border);backdrop-filter:blur(8px);z-index:50}
+    .wrap{max-width:1200px;margin:0 auto;padding:18px}
+    .row{display:flex;align-items:center;gap:12px}
+    h1{margin:0;font-size:1.3rem;letter-spacing:.3px}
     .grid{display:grid;grid-template-columns:1fr 380px;gap:22px;margin-top:18px}
-    .card{background:var(--panel);border:1px solid #1f2937;border-radius:16px;box-shadow:0 10px 30px #0006}
-    .card .hd{padding:16px 18px;border-bottom:1px solid #1f2937;font-weight:700}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 30px #0006}
+    .card .hd{padding:16px 18px;border-bottom:1px solid var(--border);font-weight:700}
     .card .bd{padding:18px}
-    .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-    .item{border:1px solid #223047;border-radius:14px;overflow:hidden;background:#0d1726}
-    .item img{width:100%;height:130px;object-fit:cover;background:#0b1220}
-    .item .meta{padding:12px}
-    .price{font-weight:700}
+    .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .item{border:1px solid #223047;border-radius:14px;overflow:hidden;background:#0d1726;display:flex;flex-direction:column}
+    .item img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#0b1220}
+    .item .meta{padding:12px;display:flex;flex-direction:column;gap:6px}
+    .price{font-weight:800}
     .muted{color:var(--muted);font-size:.9rem}
+    .chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:.82rem}
     button{cursor:pointer;border:0;border-radius:999px;padding:10px 14px;font-weight:700}
     .btn{background:#233557;color:#fff}
-    .btn:hover{filter:brightness(1.08)}
-    .btn-danger{background:var(--danger)}
-    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .cart-line{display:grid;grid-template-columns:1fr 88px 36px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #223047}
-    .totals{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid #223047;font-size:1.1rem}
+    .btn:hover{filter:brightness(1.06)}
+    .btn-ghost{background:transparent;border:1px dashed #2a3b55;color:#cbd5e1}
+    .btn-danger{background:var(--danger);color:#fff}
+    .cart-line{display:grid;grid-template-columns:1fr 112px 28px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed #223047}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{padding:6px 10px;border-radius:8px}
+    .totals{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #223047;font-size:1rem}
+    .totals .row{justify-content:space-between}
     .cfg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     input, select{width:100%;background:#0b1220;color:#e2e8f0;border:1px solid #223047;border-radius:10px;padding:10px}
-    .note{font-size:.88rem;color:var(--muted)}
+    label{font-size:.84rem;color:#9ca3af}
+    details{border-radius:12px}
     footer{color:#94a3b8;text-align:center;padding:24px 0}
     .ok{color:#22c55e}
     .err{color:#ef4444}
-    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #223047;background:#0b1220;font-size:.75rem;color:#9ca3af}
+    .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .form .full{grid-column:1/-1}
+    .notice{font-size:.88rem;color:#9ca3af;background:#0b1220;border:1px dashed #223047;padding:10px;border-radius:12px}
+    @media (max-width:1000px){.grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
   <header>
-    <div class="wrap row">
-      <h1>🛒 Boutique test PayPal</h1>
+    <div class="wrap row" style="justify-content:space-between">
+      <div class="row">
+        <h1>🛒 Ma Boutique</h1>
+        <span class="badge">Démo e‑commerce (PayPal Buttons)</span>
+      </div>
       <div class="row" style="gap:12px">
-        <span class="note">Collez votre <strong>Client ID</strong> PayPal et choisissez la monnaie, puis payez le panier via les boutons intelligents.</span>
+        <span class="muted">Collez votre <strong>Client ID</strong> PayPal et choisissez la monnaie, puis payez votre panier.</span>
       </div>
     </div>
   </header>
 
   <main class="wrap grid">
     <section class="card">
-      <div class="hd">Catalogue démo</div>
+      <div class="hd">Catalogue</div>
       <div class="bd">
         <div class="catalog" id="catalog"></div>
       </div>
     </section>
 
     <aside class="card">
-      <div class="hd">Votre panier</div>
+      <div class="hd row" style="justify-content:space-between">
+        <span>Votre panier</span>
+        <span class="badge" id="cartCount">0 article</span>
+      </div>
       <div class="bd">
         <div id="cart"></div>
         <div class="totals">
-          <span>Total</span>
-          <strong id="grandTotal">0.00</strong>
+          <div class="row"><span>Sous‑total</span><strong id="subtotal">0.00</strong></div>
+          <div class="row"><span>Livraison</span>
+            <select id="shipping" style="width:auto" onchange="recalc()">
+              <option value="0">Gratuite (5‑7 j.)</option>
+              <option value="6.90">Rapide (48h)</option>
+              <option value="14.90">Express (24h)</option>
+            </select>
+          </div>
+          <div class="row"><span>Taxes (5%)</span><strong id="tax">0.00</strong></div>
+          <div class="row"><span>Réduction</span><strong id="discount">0.00</strong></div>
+          <div class="row" style="font-size:1.15rem"><span>Total</span><strong id="grandTotal">0.00</strong></div>
         </div>
-        <div style="margin:16px 0">
-          <div id="paypal-status" class="note">PayPal SDK non chargé</div>
+
+        <div style="margin:14px 0" class="row">
+          <input id="coupon" placeholder="Code promo (WELCOME10)" style="flex:1">
+          <button class="btn-ghost" onclick="applyCoupon()">Appliquer</button>
+        </div>
+
+        <div class="notice" style="margin:8px 0">
+          <div id="paypal-status">PayPal SDK non chargé</div>
           <div id="paypal-button-container" style="margin-top:10px"></div>
         </div>
-        <details class="card" style="background:#0b1220;border:1px dashed #223047">
+
+        <details class="card" style="background:#0b1220;border:1px dashed #223047;margin-top:12px">
           <summary class="bd" style="cursor:pointer">⚙️ Configuration PayPal (sandbox ou live)</summary>
           <div class="bd">
             <div class="cfg">
               <div>
-                <label class="note">Client ID PayPal</label>
-                <input id="clientId" placeholder="sb pour sandbox, ou collez votre client-id live" />
+                <label>Client ID PayPal</label>
+                <input id="clientId" value="AY4W0r2JW1kNsYau1UsFloXL8Wxsq71LHRTzEydm1I8vzB_kntWvlSIf5Luqp6Cz-Jzy_wNcFL_zpwos" placeholder="sb (sandbox) ou votre client‑id live" />
               </div>
               <div>
-                <label class="note">Devise</label>
+                <label>Devise</label>
                 <select id="currency">
-                  <option value="USD">USD</option>
                   <option value="EUR" selected>EUR</option>
+                  <option value="USD">USD</option>
+                  <option value="GBP">GBP</option>
                 </select>
               </div>
             </div>
             <div class="row" style="margin-top:10px">
               <button class="btn" id="loadSdk">(Re)charger le SDK PayPal</button>
-              <span class="note">Astuce: utilisez <code>sb</code> pour tester en sandbox.</span>
+              <span class="muted">Astuce: utilisez <code>sb</code> pour tester en sandbox.</span>
             </div>
           </div>
         </details>
+
+        <details class="card" style="background:#0b1220;border:1px dashed #223047;margin-top:12px">
+          <summary class="bd" style="cursor:pointer">📦 Adresse de livraison (facultatif)</summary>
+          <div class="bd form">
+            <div><label>Prénom</label><input id="fn" placeholder="Kossi"></div>
+            <div><label>Nom</label><input id="ln" placeholder="Doe"></div>
+            <div class="full"><label>Adresse</label><input id="addr1" placeholder="Rue 123"></div>
+            <div><label>Ville</label><input id="city" placeholder="Lomé"></div>
+            <div><label>Pays</label><input id="country" value="TG" placeholder="TG"></div>
+            <div><label>Téléphone</label><input id="phone" placeholder="+228 ..."></div>
+          </div>
+        </details>
+
       </div>
     </aside>
   </main>
 
   <footer class="wrap">
-    <div>Cette page est 100% locale (HTML/CSS/JS). Aucun serveur requis.</div>
+    <div>Cette page est 100% locale (HTML/CSS/JS). Aucun serveur requis. | <span class="muted">Devise XOF non prise en charge par PayPal → utilisez EUR/USD/GBP.</span></div>
   </footer>
 
   <script>
+    /* ---------- Données produits ---------- */
     const PRODUCTS = [
-      { id:"p1", name:"Smartphone Pro", price: 0.90, img:"https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?q=80&w=800&auto=format&fit=crop" },
-      { id:"p2", name:"Laptop Gamer", price: .50, img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=800&auto=format&fit=crop" },
-      { id:"p3", name:"Casque Bluetooth", price: .20, img:"https://images.unsplash.com/photo-1511376777868-611b54f68947?q=80&w=800&auto=format&fit=crop" },
-      { id:"p4", name:"Montre Connectée", price: 1.90, img:"https://images.unsplash.com/photo-1518444024944-1db4bf5ed66d?q=80&w=800&auto=format&fit=crop" }
+      { id:"p1", name:"Smartphone Pro",    price: 0.50, img:"https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?q=80&w=1200&auto=format&fit=crop" },
+      { id:"p2", name:"Laptop Gamer 15”",  price: 1, img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format&fit=crop" },
+      { id:"p3", name:"Casque Bluetooth",  price: 0.90,  img:"https://images.unsplash.com/photo-1511376777868-611b54f68947?q=80&w=1200&auto=format&fit=crop" },
+      { id:"p4", name:"Montre Connectée",  price: 1.50, img:"https://images.unsplash.com/photo-1518444024944-1db4bf5ed66d?q=80&w=1200&auto=format&fit=crop" },
+      { id:"p5", name:"Clavier Mécanique", price: 0.20,  img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format&fit=crop" }
     ];
 
-    const state = { cart: {}, currency: 'EUR', clientId: 'sb', sdkLoaded: false, buttons: null };
-    const fmt = (n) => n.toFixed(2);
-    const cartItems = () => Object.entries(state.cart).map(([id,qty]) => ({...PRODUCTS.find(p=>p.id===id), qty}));
-    const cartTotal = () => cartItems().reduce((s, it) => s + it.price * it.qty, 0);
+    /* ---------- État global ---------- */
+    const state = {
+      cart: JSON.parse(localStorage.getItem('cart')||'{}'),
+      currency: 'EUR',
+      clientId: 'sb',
+      sdkLoaded: false,
+      buttons: null,
+      coupon: null
+    };
 
+    /* ---------- Utilitaires ---------- */
+    const fmt = (n) => new Intl.NumberFormat('fr-FR',{style:'currency', currency: state.currency}).format(Number(n||0));
+    const money = (n) => Number(n).toFixed(2);
+    const itemsFromCart = () => Object.entries(state.cart).map(([id,qty]) => ({...PRODUCTS.find(p=>p.id===id), qty}));
+    const subtotalValue = () => itemsFromCart().reduce((s, it) => s + it.price * it.qty, 0);
+    const shippingValue = () => Number(document.getElementById('shipping').value || 0);
+    const taxValue = () => subtotalValue() * 0.05;
+    const discountValue = () => state.coupon==='WELCOME10' ? Math.min(10, subtotalValue()*0.1) : 0;
+    const grandTotalValue = () => Math.max(0, subtotalValue() + shippingValue() + taxValue() - discountValue());
+
+    function persist(){ localStorage.setItem('cart', JSON.stringify(state.cart)); }
+
+    /* ---------- Rendu catalogue ---------- */
     function renderCatalog(){
       const el = document.getElementById('catalog');
       el.innerHTML = PRODUCTS.map(p => `
         <article class="item">
-          <img alt="${p.name}" src="${p.img}"/>
+          <img alt="${p.name}" loading="lazy" src="${p.img}"/>
           <div class="meta">
-            <div class="row"><strong>${p.name}</strong><span class="price">${fmt(p.price)} ${state.currency}</span></div>
-            <div class="muted">Produit high-tech – prix fixes côté client</div>
-            <div style="margin-top:8px" class="row">
+            <div class="row" style="justify-content:space-between">
+              <strong>${p.name}</strong>
+              <span class="price">${fmt(p.price)}</span>
+            </div>
+            <div class="muted">Produit high‑tech • Garantie 12 mois</div>
+            <div class="row" style="margin-top:8px">
               <button class="btn" onclick="addToCart('${p.id}')">Ajouter</button>
-              <button class="btn" onclick="addToCart('${p.id}', 2)">+2</button>
+              <button class="btn-ghost" onclick="addToCart('${p.id}', 2)">+2</button>
             </div>
           </div>
         </article>
       `).join('');
     }
 
+    /* ---------- Rendu panier ---------- */
     function renderCart(){
       const el = document.getElementById('cart');
-      const items = cartItems();
-      if(items.length===0){ el.innerHTML = '<div class="note">Votre panier est vide.</div>'; }
-      else {
+      const items = itemsFromCart();
+      const count = items.reduce((s,i)=>s+i.qty,0);
+      document.getElementById('cartCount').textContent = count + (count>1?' articles':' article');
+      if(items.length===0){
+        el.innerHTML = '<div class="muted">Votre panier est vide.</div>';
+      } else {
         el.innerHTML = items.map(it => `
           <div class="cart-line">
             <div>
               <strong>${it.name}</strong>
-              <div class="note">${fmt(it.price)} ${state.currency} × ${it.qty}</div>
+              <div class="muted">${fmt(it.price)} × ${it.qty}</div>
             </div>
-            <div style="text-align:right">${fmt(it.price*it.qty)} ${state.currency}</div>
-            <div style="text-align:right"><button class="btn-danger" onclick="removeOne('${it.id}')">−</button></div>
+            <div style="text-align:right">${fmt(it.price*it.qty)}</div>
+            <div style="text-align:right" class="qty">
+              <button class="btn-ghost" onclick="dec('${it.id}')">−</button>
+              <button class="btn" onclick="inc('${it.id}')">+</button>
+            </div>
           </div>
         `).join('');
       }
-      document.getElementById('grandTotal').textContent = `${fmt(cartTotal())} ${state.currency}`;
+      recalc();
+    }
+
+    function recalc(){
+      document.getElementById('subtotal').textContent = fmt(subtotalValue());
+      document.getElementById('tax').textContent = fmt(taxValue());
+      document.getElementById('discount').textContent = '− ' + fmt(discountValue());
+      document.getElementById('grandTotal').textContent = fmt(grandTotalValue());
       if(state.sdkLoaded){ renderPayPalButtons(); }
     }
 
-    function addToCart(id, qty=1){ state.cart[id] = (state.cart[id]||0) + qty; renderCart(); }
-    function removeOne(id){ if(!state.cart[id]) return; state.cart[id] -= 1; if(state.cart[id] <= 0) delete state.cart[id]; renderCart(); }
+    function addToCart(id, qty=1){ state.cart[id] = (state.cart[id]||0) + qty; persist(); renderCart(); }
+    function inc(id){ addToCart(id,1); }
+    function dec(id){ if(!state.cart[id]) return; state.cart[id]-=1; if(state.cart[id]<=0) delete state.cart[id]; persist(); renderCart(); }
 
-    function setStatus(msg, ok){ const s = document.getElementById('paypal-status'); s.textContent = msg; s.className = ok ? 'note ok' : 'note err'; }
+    function applyCoupon(){
+      const code = (document.getElementById('coupon').value||'').trim().toUpperCase();
+      state.coupon = code || null;
+      recalc();
+    }
+
+    /* ---------- PayPal ---------- */
+    function setStatus(msg, ok){ const s = document.getElementById('paypal-status'); s.textContent = msg; s.className = ok ? 'ok' : 'err'; }
 
     function loadPayPalSdk(clientId, currency){
       state.clientId = clientId || 'sb';
@@ -173,9 +267,26 @@
       s.id = 'paypal-sdk';
       s.src = src;
       s.async = true;
-      s.onload = () => { state.sdkLoaded = true; setStatus('SDK PayPal chargé ✔︎', true); renderPayPalButtons(); renderCatalog(); renderCart(); };
+      s.onload = () => { state.sdkLoaded = true; setStatus('SDK PayPal chargé ✔︎', true); renderPayPalButtons(); };
       s.onerror = () => { setStatus('Échec de chargement du SDK PayPal.', false); };
       document.head.appendChild(s);
+    }
+
+    function toPayPalItems(){
+      return itemsFromCart().map(it => ({
+        name: it.name,
+        unit_amount: { value: money(it.price), currency_code: state.currency },
+        quantity: String(it.qty)
+      }));
+    }
+
+    function shippingAddress(){
+      const fn = document.getElementById('fn').value.trim();
+      const ln = document.getElementById('ln').value.trim();
+      const addr1 = document.getElementById('addr1').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const country = (document.getElementById('country').value||'').trim().toUpperCase() || 'TG';
+      return { name: { given_name: fn||'Client', surname: ln||'' }, address_line_1: addr1||'Adresse', admin_area_2: city||'Ville', country_code: country };
     }
 
     function renderPayPalButtons(){
@@ -183,39 +294,54 @@
       const container = document.getElementById('paypal-button-container');
       container.innerHTML = '';
       state.buttons = window.paypal.Buttons({
-        style: { layout: 'vertical' },
+        style: { layout: 'vertical', shape: 'rect' },
+        onInit: function(data, actions){
+          if(subtotalValue() <= 0){ actions.disable(); } else { actions.enable(); }
+        },
         createOrder: function(data, actions){
-          const value = fmt(cartTotal());
-          if(parseFloat(value) <= 0){ alert('Ajoutez des articles au panier.'); return; }
+          const total = money(grandTotalValue());
+          if(parseFloat(total) <= 0){ alert('Ajoutez des articles au panier.'); return; }
+          const breakdown = {
+            item_total: { value: money(subtotalValue()), currency_code: state.currency },
+            shipping:   { value: money(shippingValue()), currency_code: state.currency },
+            tax_total:  { value: money(taxValue()), currency_code: state.currency },
+            shipping_discount: { value: money(discountValue()), currency_code: state.currency } // représente la promo
+          };
           return actions.order.create({
             purchase_units: [{
-              amount: { currency_code: state.currency, value, breakdown: { item_total: { value, currency_code: state.currency } } },
-              items: cartItems().map(it => ({ name: it.name, unit_amount: { value: fmt(it.price), currency_code: state.currency }, quantity: String(it.qty) }))
+              amount: { currency_code: state.currency, value: total, breakdown },
+              items: toPayPalItems(),
+              shipping: { address: shippingAddress() }
             }]
           });
         },
         onApprove: function(data, actions){
           return actions.order.capture().then(function(details){
-            setStatus('Paiement réussi par ' + (details.payer?.name?.given_name||'client') + ' ✔︎', true);
-            alert('Paiement réussi!\nID: ' + details.id + '\nStatut: ' + details.status);
-            state.cart = {};
-            renderCart();
+            setStatus('Paiement réussi ✔︎', true);
+            alert('Paiement réussi !\\nCommande: ' + details.id + '\\nStatut: ' + details.status);
+            state.cart = {}; persist(); renderCart();
           });
         },
         onError: function(err){ console.error(err); setStatus('Erreur PayPal: ' + (err && err.message ? err.message : 'voir console'), false); alert('Erreur PayPal. Regardez la console pour les détails.'); }
       });
-      try{ state.buttons.render('#paypal-button-container'); }catch(e){ console.error(e); setStatus('Impossible de rendre les boutons PayPal.', false); }
+      try{ state.buttons.render('#paypal-button-container'); }catch(e){ console.error(e); setStatus('Impossible d’afficher les boutons PayPal.', false); }
     }
 
+    /* ---------- Boot ---------- */
     document.getElementById('loadSdk').addEventListener('click', () => {
       const clientId = document.getElementById('clientId').value.trim() || 'sb';
       const currency = document.getElementById('currency').value;
       loadPayPalSdk(clientId, currency);
+      renderCatalog(); renderCart();
     });
 
-    renderCatalog();
-    renderCart();
-    loadPayPalSdk('sb','EUR');
+    // Premier rendu + SDK avec ID fourni (peut être live ou sandbox)
+    renderCatalog(); renderCart();
+    (function initial(){
+      const defaultId = document.getElementById('clientId').value.trim() || 'sb';
+      const cur = document.getElementById('currency').value;
+      loadPayPalSdk(defaultId, cur);
+    })();
   </script>
 </body>
 </html>
